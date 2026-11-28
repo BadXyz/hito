@@ -13,17 +13,19 @@ const __filename = fileURLToPath(import.meta.url);
 
 //───────────────< GLOBAL SETTINGS >───────────────\\
 
-global.owner = ["6282113821188"]; // ['628','628'] 2 owner atau lebih
-global.author = "Nazedev";
-global.botname = "Hitori Bot";
-global.packname = "Bot WhatsApp";
+global.owner = ["6283116384824"]; // ['628','628'] 2 owner atau lebih
+global.author = "©ᴇʀʜᴀɴᴛ";
+global.botname = "Aether";
+global.packname = "Sticker Maker";
+global.aapaa = "120363421733689951@g.us";
+global.oopoo = "120363399596819600@g.us";
 global.timezone = "Asia/Jakarta"; // Ganti pakai command .settimezone
 global.locale = "en"; // Ganti pakai command .setlocale
 global.listprefix = ["+", "!", "."];
 global.defaultAdminKey = crypto.randomBytes(32).toString("hex");
 
 global.pairing_code = true;
-global.number_bot = "6285166917410"; // Kalo pake panel bisa masukin nomer di sini, jika belum ambil session. Format : '628xx'
+global.number_bot = "6283116384824"; // Kalo pake panel bisa masukin nomer di sini, jika belum ambil session. Format : '628xx'
 
 global.dns_use = "custom"; // custom / default
 global.database = {
@@ -44,9 +46,9 @@ global.fake = {
 };
 
 global.my = {
-	yt: "https://youtube.com/c/Nazedev",
-	gh: "https://github.com/nazedev",
-	gc: "https://chat.whatsapp.com/CPultzDlGoCI3OUvViyZtm",
+	yt: "https://youtube.com",
+	gh: "https://github.com/BadXyz",
+	gc: "https://chat.whatsapp.com/DYIerOsNJTHLhBOouWNLSu",
 	ch: "120363250409960161@newsletter",
 };
 
@@ -63,22 +65,23 @@ global.money = {
 };
 
 global.mess = {
-	key: "Apikey limit! Silahkan Upgrade: https://naze.dev",
-	owner: "Khusus Owner!",
-	admin: "Khusus Admin!",
-	botAdmin: "Bot harus Admin!",
-	onWa: "Nomor tersebut tidak terdaftar di WhatsApp!",
-	group: "Khusus Grup!",
-	private: "Khusus Private Chat!",
-	quoted: "Reply pesannya!",
-	limit: "Limit habis!",
-	prem: "Khusus Premium!",
+	key: "Apikey mu telah habis silahkan kunjungi\nhttps://naze.biz.id",
+	owner: "Perintah ini hanya dapat digunakan oleh _*Owner Bot*_!",
+    prem: "Perintah ini hanya untuk member _*Premium*_ !",
+    group: "Perintah ini hanya dapat digunakan di grup!",
+    private: "Perintah ini hanya dapat digunakan di Chat Pribadi!",
+    admin: "Perintah ini hanya untuk *Admin* grup!",
+    botAdmin: "Jadikan bot sebagai *Admin* untuk menggunakan perintah ini!",
+    onWa: "Nomor tersebut tidak terdaftar di WhatsApp!",
+    quoted: "Reply pesannya!",
+	limit: "Limit anda telah habis!",
 	text: "Masukkan teksnya!",
 	media: "Kirim medianya!",
-	wait: "Proses...",
+	wait: "Sedang diproses...",
 	fail: "Gagal!",
 	error: "Error!",
-	done: "Selesai!",
+	done: "Done!",
+	goks: "..."
 };
 
 global.APIs = {
@@ -86,8 +89,8 @@ global.APIs = {
 	neosantara: "https://api.neosantara.xyz/v1",
 };
 global.APIKeys = {
-	"https://naze.dev/api/v1": "YOUR_API_KEY",
-	"https://api.neosantara.xyz/v1": "API_KEY_NEOSANTARA_AI",
+	"https://naze.dev/api/v1": "nz-9e998c1d71",
+	"https://api.neosantara.xyz/v1": "nsk_c74ad8b4ec564b1ab883bc8f1d49e5d3",
 };
 
 // Lainnya

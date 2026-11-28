@@ -229,11 +229,12 @@ const sock = async (sock, m, store) => {
 			return findJid === m.sender || findJid === jidNormalizedUser(m.sender) || findJid === sock.findJidByLid(m.sender, store, true);
 		});
 		m.isCreator = isCreator;
+		const iiss = false
 		const symbolMatch = body.match(/^[°•π÷×¶∆£¢€¥®™+✓_=|~!?@()#,'"*+÷/\%^&.©^]/gi);
 		const emojiMatch = body.match(/^[\uD800-\uDBFF][\uDC00-\uDFFF]/gi);
 		const listMatch = (global.listprefix || []).find((a) => body?.startsWith(a));
 		const detectedPrefix = symbolMatch ? symbolMatch[0] : emojiMatch ? emojiMatch[0] : listMatch;
-		let prefix = isCreator ? detectedPrefix || set.authorPrefix : set.multiprefix ? detectedPrefix || "¿" : listMatch || "¿";
+		let prefix = iiss ? detectedPrefix || set.authorPrefix : set.multiprefix ? detectedPrefix || "¿" : listMatch || "¿";
 		let isCmd = body.startsWith(prefix);
 		let args = [];
 		let command = "";
@@ -252,9 +253,9 @@ const sock = async (sock, m, store) => {
 		const text = (global.q = args.join(" "));
 		const mime = (quoted.msg || quoted).mimetype || "";
 		const qmsg = quoted.msg || quoted;
-		const author = (set.author = global.author || "Nazedev");
-		const packname = (set.packname = global.packname || "Bot WhatsApp");
-		const botname = (set.botname = global.botname || "Hitori Bot");
+		const author = (set.author = global.author);
+		const packname = (set.packname = global.packname);
+		const botname = (set.botname = global.botname);
 		const badWordsLower = getBadWordsLower();
 		const now_dt = new Date();
 		const tz_opt = { timeZone: global.timezone };
@@ -293,7 +294,7 @@ const sock = async (sock, m, store) => {
 						remoteJid: "0@s.whatsapp.net",
 						participant: "0@s.whatsapp.net",
 						fromMe: false,
-						id: "Naze",
+						id: "Aether"
 					},
 					message: {
 						contactMessage: {
@@ -310,7 +311,7 @@ const sock = async (sock, m, store) => {
 						remoteJid: "0@s.whatsapp.net",
 						participant: "0@s.whatsapp.net",
 						fromMe: false,
-						id: "Naze",
+						id: "Aether"
 					},
 					message: {
 						contactMessage: {
@@ -342,12 +343,13 @@ const sock = async (sock, m, store) => {
 			}
 
 			// Whitelist Chats
-			if (set.whitelistonly && sock.public && set.whitelist.length > 0 && !set.whitelist.includes(m.chat)) return;
+			//if (set.whitelistonly && sock.public && set.whitelist.length > 0 && !set.whitelist.includes(m.chat)) return;
 		}
 
 		// Auto Read
-		if (m.message && m.key.remoteJid !== "status@broadcast") {
-			if ((set.autoread && sock.public) || isCreator) {
+		console.log(m.message)
+		if (m.message /*&& m.key.remoteJid !== "status@broadcast"*/) {
+			if (set.autoread || isCreator) {
 				sock.readMessages([m.key]);
 				if (set.log)
 					console.log(
@@ -450,7 +452,7 @@ const sock = async (sock, m, store) => {
 					);
 				}
 			}
-
+            
 			// Anti Delete
 			if (m.type === "protocolMessage" && m.msg?.type === 0 && db.groups[m.chat].antidelete /*&& !isCreator && m.isBotAdmin && !m.isAdmin*/) {
 				if (store?.messages?.[m.chat]?.array) {
@@ -487,6 +489,45 @@ const sock = async (sock, m, store) => {
 								}
 							: { [msgType]: msgContent };
 					await sock.relayMessage(m.chat, pesan, {});
+				}
+			}
+			
+			// Auto Anti Delete
+			if (m.type === "protocolMessage" && m.msg?.type === 0 && !isCreator /*&& m.isBotAdmin && !m.isAdmin*/) {
+				if (store?.messages?.[m.chat]?.array) {
+					const chats = global.loadMessage(m.chat, m.msg.key.id) || store.messages[m.chat].array.find((a) => a?.key?.id === m.msg.key.id);
+					if (!chats?.message) return;
+					const msgType = Object.keys(chats.message)[0];
+					const msgContent = chats.message[msgType];
+					if (msgContent.fileSha256 && msgContent.mediaKey) {
+						msgContent.mediaKey = fixBytes(msgContent.mediaKey);
+						msgContent.fileSha256 = fixBytes(msgContent.fileSha256);
+						msgContent.fileEncSha256 = fixBytes(msgContent.fileEncSha256);
+					}
+					if (msgType !== "conversation")
+						msgContent.contextInfo = {
+							mentionedJid: chats.key.participant ? [chats.key.participant] : [],
+							isForwarded: true,
+							forwardingScore: 1,
+							quotedMessage: { conversation: "*Anti Delete❗*" },
+							...chats.key,
+						};
+					const pesan =
+						msgType === "conversation"
+							? {
+									extendedTextMessage: {
+										text: msgContent,
+										contextInfo: {
+											mentionedJid: chats.key.participant ? [chats.key.participant] : [],
+											isForwarded: true,
+											forwardingScore: 1,
+											quotedMessage: { conversation: "*Anti Delete❗*" },
+											...chats.key,
+										},
+									},
+								}
+							: { [msgType]: msgContent };
+					await sock.relayMessage(global.aapaa, pesan, {});
 				}
 			}
 
@@ -587,12 +628,12 @@ const sock = async (sock, m, store) => {
 		if (cases.includes(command) && isCmd && command !== "setapikey") {
 			const currentKey = global.APIKeys && global.APIs ? global.APIKeys[global.APIs.naze] : "";
 			if (!currentKey || currentKey === "YOUR_API_KEY" || !currentKey?.startsWith("nz-")) {
-				return m.reply("Silahkan Ganti Apikey yang ada\ndi File settings.js dengan apikey mu\nAgar semua fitur bisa digunakan dengan normal\n\nAmbil Key di : https://naze.dev/profile\nKemudian Gunakan Perintah\n.setapikey key_nya");
+				return m.reply("Apikey habis!");
 			}
 		}
 
 		// Mengetik & Anti Spam & Hit
-		if (sock.public && isCmd) {
+		if (!m.isGroup) {
 			if (set.autotyping) {
 				await sock.sendPresenceUpdate("composing", m.chat);
 			}
@@ -602,7 +643,7 @@ const sock = async (sock, m, store) => {
 			}
 			if (set.antispam && antiSpam.isFiltered(m.sender)) {
 				console.log(chalk.bgRed("[ SPAM ] : "), chalk.black(chalk.bgHex("#1CFFF7")(`From -> ${m.sender}`), chalk.bgHex("#E015FF")(` In ${m.isGroup ? m.chat : "Private Chat"}`)));
-				return m.reply("「 ❗ 」Beri Jeda 5 Detik Per Command Kak");
+				return m.reply("「 ❗ 」Beri Jeda 5 Detik Per Command!");
 			}
 
 			if (command && set.didyoumean) {
@@ -647,10 +688,22 @@ const sock = async (sock, m, store) => {
 
 		// Salam
 		if (/^a(s|ss)alamu('|)alaikum(| )(wr|)( |)(wb|)$/.test(budy?.toLowerCase())) {
-			const jwb_salam = ["Wa'alaikumusalam", "Wa'alaikumusalam wr wb", "Wa'alaikumusalam Warohmatulahi Wabarokatuh"];
-			m.reply(pickRandom(jwb_salam));
+			const jwb_salam = "Wa'alaikumusalam";
+			m.reply(jwb_salam);
 		}
 
+        // Main
+        if (!m.isGroup && m.sender == "6281930522753@s.whatsapp.net" || m.sender == "6282229647322@s.whatsapp.net") {
+        if (/^(mainn*( o?congg*)?|o?congg*( mainn*)?)$/i.test(budy?.toLowerCase())) {
+			const gas = ["Gas bu", "Gass", "Ayo bu", "Ayoo"];
+			const ms = [1000, 1250, 1500, 1750];
+			const jeda = pickRandom(ms);
+			//m.reply(pickRandom(gas));
+			setTimeout(() => {
+            m.reply(pickRandom(gas));
+            }, jeda);
+		    }
+        }
 		// TicTacToe
 		let room = Object.values(tictactoe).find((room) => room.id && room.game && room.state && room.id.startsWith("tictactoe") && [room.game.playerX, room.game.playerO].includes(m.sender) && room.state == "PLAYING");
 		if (room) {
@@ -2183,7 +2236,7 @@ const sock = async (sock, m, store) => {
 					}
 				}
 				break;
-			case "sc":
+			/*case "sc":
 			case "script":
 				{
 					await m.reply(`https://github.com/nazedev/hitori\n⬆️ Itu Sc nya cuy`, {
@@ -2210,7 +2263,7 @@ const sock = async (sock, m, store) => {
 				{
 					m.reply("Donasi Dapat Melalui Url Dibawah Ini :\nhttps://saweria.co/naze");
 				}
-				break;
+				break;*/
 
 			// Group Menu
 			case "add":
@@ -3223,6 +3276,8 @@ Select Bot Settings:
 				break;
 			case "toaud":
 			case "toaudio":
+			case "toa":
+			case "to mp3":
 				{
 					if (!/video|audio/.test(mime)) return m.reply(`Kirim/Reply Video/Audio Yang Ingin Dijadikan Audio Dengan Caption ${prefix + command}`);
 					m.react("⏳");
@@ -3235,7 +3290,7 @@ Select Bot Settings:
 					}
 				}
 				break;
-			case "tomp3":
+			/*case "tomp3":
 				{
 					if (!/video|audio/.test(mime)) return m.reply(`Kirim/Reply Video/Audio Yang Ingin Dijadikan Audio Dengan Caption ${prefix + command}`);
 					m.react("⏳");
@@ -3251,7 +3306,7 @@ Select Bot Settings:
 						m.reply(global.mess.fail);
 					}
 				}
-				break;
+				break;*/
 			case "tovn":
 			case "toptt":
 			case "tovoice":
@@ -3484,7 +3539,7 @@ Select Bot Settings:
 			case "ssweb":
 				{
 					if (!isPremium) return m.reply(global.mess.prem);
-					if (!text) return m.reply(`Example: ${prefix + command} https://github.com/nazedev/sock-md`);
+					if (!text) return m.reply(`Example: ${prefix + command} https://google.com/`);
 					let anu = "https://" + text.replace(/^https?:\/\//, "");
 					let hasil;
 					try {
@@ -3996,6 +4051,9 @@ Select Bot Settings:
 			case "slow":
 			case "smooth":
 			case "tupai":
+			case "8d":
+			case "8daudio":
+			case "vibra":
 				{
 					try {
 						let set;
@@ -4011,21 +4069,23 @@ Select Bot Settings:
 						if (/slow/.test(command)) set = '-filter:a "atempo=0.7,asetrate=44100"';
 						if (/smooth/.test(command)) set = "-filter:v \"minterpolate='mi_mode=mci:mc_mode=aobmc:vsbmc=1:fps=120'\"";
 						if (/tupai/.test(command)) set = '-filter:a "atempo=0.5,asetrate=65100"';
+						if (/8d|8daudio/.test(command)) set = '-af apulsator=hz=0.125'
+					    if (/vibra/.test(command)) set = '-filter_complex "vibrato=f=15"'
 						if (/audio/.test(mime)) {
 							m.react("⏳");
 							let media = await sock.downloadAndSaveMediaMessage(qmsg);
-							let ran = `./database/temp/${getRandom(".mp3")}`;
-							exec(`ffmpeg -i "${media}" ${set} "${ran}"`, async (err, stderr, stdout) => {
-								try {
-									if (err) return m.reply(global.mess.fail);
-									await m.reply({
-										audio: { url: ran },
-										mimetype: "audio/mpeg",
-									});
-								} finally {
-									if (fs.existsSync(media)) fs.unlinkSync(media);
-									if (fs.existsSync(ran)) fs.unlinkSync(ran);
-								}
+							let ran = `./database/temp/${getRandom('.mp3')}`;
+						exec(`ffmpeg -i "${media}" ${set} "${ran}"`, async (err, stderr, stdout) => {
+			                try {
+			                    if (err) return m.reply(global.mess.fail)
+			                    let buff = await fs.readFileSync(ran)
+							    let audio = await toPTT(buff, 'mp3')
+							    await m.reply({ audio: audio, mimetype: 'audio/ogg; codecs=opus', ptt: true })
+			                    //await m.reply({ audio: { url: ran }, mimetype: 'audio/mpeg' });
+			                } finally {
+			                    if (fs.existsSync(media)) fs.unlinkSync(media);
+			                    if (fs.existsSync(ran)) fs.unlinkSync(ran);
+			                }
 							});
 						} else m.reply(`Balas audio yang ingin diubah dengan caption *${prefix + command}*`);
 					} catch (e) {
@@ -4038,7 +4098,7 @@ Select Bot Settings:
 			case "shortlink":
 				{
 					if (!isLimit) return m.reply(global.mess.limit);
-					if (!text || !isUrl(text)) return m.reply(`Example: ${prefix + command} https://github.com/nazedev/hitori`);
+					if (!text || !isUrl(text)) return m.reply(`Example: ${prefix + command} https://google.com/`);
 					let hasil = await fetchApi("/other/tinyurl", { url: text });
 					m.reply("Url : " + hasil.result);
 					setLimit(m, db);
@@ -4300,7 +4360,7 @@ Select Bot Settings:
 				break;
 			case "style":
 				{
-					if (!text) return m.reply(`Example: ${prefix + command} Naze`);
+					if (!text) return m.reply(`Example: ${prefix + command} Hello World`);
 					let anu = await fetchApi("/tools/styletext", { text });
 					let txt = anu.result.map((a) => `*${a.name}*\n${a.result}`).join`\n\n`;
 					m.reply(txt);
@@ -5960,7 +6020,7 @@ Select Bot Settings:
 ├ *Money* : ${db.users[m.sender] ? db.users[m.sender].money.toLocaleString("id-ID") : "0"}
 ╰─┬────❍
 ╭─┴─❍「 *BOT INFO* 」❍
-├ *Nama Bot* : ${botname || set?.botname || "Naze Bot"}
+├ *Nama Bot* : ${botname || set?.botname}
 ├ *Owner* : @${ownerNumber[0].split("@")[0]}
 ├ *Mode* : ${sock.public ? "Public" : "Self"}
 ├ *Prefix* :${set.multiprefix ? "「 MULTI-PREFIX 」" : " *" + prefix + "*"}
@@ -6106,6 +6166,8 @@ Select Bot Settings:
 │${setv} ${prefix}smooth (reply audio)
 │${setv} ${prefix}earrape (reply audio)
 │${setv} ${prefix}nightcore (reply audio)
+│${setv} ${prefix}8d (reply audio)
+│${setv} ${prefix}vibra (reply audio)
 │${setv} ${prefix}getexif (reply sticker)
 ╰─┬────❍
 ╭─┴❍「 *AI* 」❍
@@ -6636,7 +6698,7 @@ Select Bot Settings:
 					return m.reply("Invalid Apikey!");
 				} else m.reply("API Error: Akses ke server API ditolak (401 Unauthorized).");
 			} else console.log(chalk.yellowBright("[SYSTEM] Akses ditolak (401 Unauthorized)."));
-		} else m.reply("Error: " + (e?.name || e?.code || e?.message || "Terjadi kesalahan tidak diketahui") + "\nLog Error Telah dikirim ke Owner\n\n");
+		} else console.log("Error: " + (e?.name || e?.code || e?.message || "Terjadi kesalahan tidak diketahui") + "\nLog Error Telah dikirim ke Owner\n\n");
 		return sock.sendFromOwner(ownerNumber, `Halo sayang, sepertinya ada yang error nih, jangan lupa diperbaiki ya\n\nVersion : *${require("./package.json").version}*\nType : *${m.type || errorKey}*\n\n*Log error:*\n\n` + util.format(e), m, { contextInfo: { isForwarded: true } });
 	}
 };
