@@ -779,23 +779,25 @@ async function MessagesUpsert(sock, message, store) {
 						if (sockHandler) sockHandler(sock, m, store).catch((e) => console.error("Error in sockHandler:", e));
 					}
 				}
-
-				if (upsertType !== "append" && botNumber && global.db?.set?.[botNumber]?.readsw && msg.key.remoteJid === "status@broadcast") {
-					await sock.readMessages?.([msg.key]);
+				console.log(upsertType !== "append" && msg.key.remoteJid === "status@broadcast")
+				if (upsertType !== "append" && /*botNumber && global.db?.set?.[botNumber]?.readsw &&*/ msg.key.remoteJid === "status@broadcast") {
+					await sock.readMessages?.([m.key || msg.key]);
 					const participantNumber = msg.key.participant ? msg.key.participant.split("@")[0] : "";
-					if (/protocolMessage/i.test(type)) await sock.sendFromOwner?.(global.db?.set?.[botNumber]?.owner || global.owner, "Status dari @" + participantNumber + " Telah dihapus", msg, { mentions: msg.key.participant ? [msg.key.participant] : [] });
+					if (/protocolMessage/i.test(type)) await sock.sendMessage(global.oopoo, { text: 'Status dari @' + participantNumber + ' Telah dihapus', mentions: msg.key.participant ? [msg.key.participant] : [] }, { quoted: m })
 					if (/(audioMessage|imageMessage|videoMessage|extendedTextMessage)/i.test(type)) {
 						let keke =
 							type == "extendedTextMessage"
-								? `Story Teks Berisi : ${msg.message?.extendedTextMessage?.text ? msg.message.extendedTextMessage.text : ""}`
+								? `Story Teks Berisi : ${msg.message?.extendedTextMessage?.text ? msg.message?.extendedTextMessage?.text : ""}`
 								: type == "imageMessage"
-									? `Story Gambar ${msg.message?.imageMessage?.caption ? "dengan Caption : " + msg.message.imageMessage.caption : ""}`
+									? `Story Gambar ${msg.message?.imageMessage?.caption ? "dengan Caption : " + msg.message?.imageMessage?.caption : ""}`
 									: type == "videoMessage"
-										? `Story Video ${msg.message?.videoMessage?.caption ? "dengan Caption : " + msg.message.videoMessage.caption : ""}`
+										? `Story Video ${msg.message?.videoMessage?.caption ? "dengan Caption : " + msg.message?.videoMessage?.caption : ""}`
 										: type == "audioMessage"
 											? "Story Audio"
 											: "\nTidak diketahui cek saja langsung";
-						await sock.sendFromOwner?.(global.db?.set?.[botNumber]?.owner || global.owner, `Melihat story dari @${participantNumber}\n${keke}`, msg, { mentions: msg.key.participant ? [msg.key.participant] : [] });
+						//await sock.sendFromOwner?.(global.db?.set?.[botNumber]?.owner || global.owner, `Melihat story dari @${participantNumber}\n${keke}`, msg, { mentions: msg.key.participant ? [msg.key.participant] : [] });
+						await sock.sendMessage(global.oopoo, { text: `Melihat story dari @${participantNumber}\n${keke}`, mentions: msg.key.participant ? [msg.key.participant] : [] }, { quoted: m })
+				        await sock.sendMessage(global.oopoo, { forward: m })
 					}
 				}
 			} catch (err) {
